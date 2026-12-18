@@ -1,0 +1,26 @@
+{
+  "name": "secret-santa-solved",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0", "npm": ">=10" },
+  "workspaces": ["apps/*", "packages/*", "infra"],
+  "scripts": {
+    "dev": "node scripts/web.mjs dev",
+    "dev:web": "node scripts/web.mjs dev-web",
+    "dev:api": "npm run dev -w @santa/api",
+    "build": "node scripts/web.mjs build",
+    "build:demo": "node scripts/web.mjs demo",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "test:integration": "node --test qa/*.test.mjs",
+    "test:e2e": "playwright test qa/",
+    "verify": "npm run typecheck && npm test && npm run test:integration && npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}

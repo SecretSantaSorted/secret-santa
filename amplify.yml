@@ -1,0 +1,19 @@
+# Optional Git build: treat the repository root as one static (WEB) app.
+# For a one-off release, use docs/aws.md and upload the prebuilt static files.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24
+        - nvm use 24
+        - npm ci --include=dev --no-audit --no-fund
+    build:
+      commands:
+        - test -n "$NEXT_PUBLIC_API_URL" && test -n "$NEXT_PUBLIC_COGNITO_DOMAIN" && test -n "$NEXT_PUBLIC_COGNITO_CLIENT_ID"
+        - npm run build
+        - test -s apps/web/out/exchange/index.html
+  artifacts:
+    baseDirectory: apps/web/out
+    files:
+      - '**/*'

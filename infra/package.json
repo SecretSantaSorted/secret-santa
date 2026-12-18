@@ -1,0 +1,27 @@
+{
+  "name": "@santa/infra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "synth": "cdk synth --no-lookups --quiet",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --outputs-file cdk.out/outputs.json",
+    "bootstrap": "cdk bootstrap",
+    "destroy": "cdk destroy",
+    "package:site": "node bin/package-site.mjs"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.230.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "aws-cdk": "^2.1034.0",
+    "esbuild": "^0.27.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
