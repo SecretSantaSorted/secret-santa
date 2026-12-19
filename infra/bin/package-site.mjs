@@ -4,6 +4,7 @@ import { accessSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicSettings, releaseHeaders } from '../lib/release.mjs';
+import { writeZipArchive } from '../lib/zip.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const outputFile = join(root, 'infra/cdk.out/outputs.json');
@@ -20,13 +21,13 @@ const dist = join(root, 'infra/dist');
 mkdirSync(dist, { recursive: true });
 const staging = mkdtempSync(join(dist, 'release-'));
 try {
-  // Always create a brand-new archive: zip would otherwise retain deleted files.
+  // Always create a brand-new archive with POSIX `/` paths (works on Windows/macOS/Linux).
   const archive = join(staging, 'site.zip');
-  writeFileSync(join(staging, 'customHttp.yml'), policy);
-  execFileSync('zip', ['-q', '-X', '-r', archive, '.'], { cwd: out });
-  execFileSync('zip', ['-q', '-X', archive, 'customHttp.yml'], { cwd: staging });
+  const headerFile = join(staging, 'customHttp.yml');
+  writeFileSync(headerFile, policy);
+  writeZipArchive(archive, [{ dir: out }, { file: headerFile, name: 'customHttp.yml' }]);
   renameSync(archive, join(dist, 'site.zip'));
-  renameSync(join(staging, 'customHttp.yml'), join(dist, 'customHttp.yml'));
+  renameSync(headerFile, join(dist, 'customHttp.yml'));
 } finally {
   rmSync(staging, { recursive: true, force: true });
 }
