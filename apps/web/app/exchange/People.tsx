@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ExchangeResponse, Person } from '@santa/contracts';
 import { Check, Copy, Link2, Mail, UserMinus, X } from 'lucide-react';
+import { dayInZone } from '../../lib/policy';
 import { callbackURL } from '../../lib/transport';
 import { Button, Dialog, Sheet } from './Common';
 import type { SignedRoom } from './types';
@@ -9,6 +10,7 @@ import s from './mail.module.css';
 function Invitation({room,invite,local,busy,send,notify,clearInvite}:SignedRoom) {
   const [copied,setCopied] = useState(false);
   const [rotate,setRotate] = useState(false);
+  const expired = dayInZone(room.timezone) > room.deadline;
   const url = callbackURL() + '#invite=' + encodeURIComponent(invite);
   async function copy() {
     try {await navigator.clipboard.writeText(url); setCopied(true); notify('Invite link copied. Share it privately.');}
@@ -32,10 +34,11 @@ function Invitation({room,invite,local,busy,send,notify,clearInvite}:SignedRoom)
       </div>
       <p className={s.fine}>Copy it now. After hiding it or leaving this page, you’ll need to make a new link.</p>
     </>}
-    <Button tone={invite ? 'ghost' : 'plain'} small={!!invite} disabled={busy || room.count >= 30} onClick={()=>setRotate(true)}>
+    <Button tone={invite ? 'ghost' : 'plain'} small={!!invite} disabled={busy || room.count >= 30 || expired} onClick={()=>setRotate(true)}>
       <Link2/>Create a new link
     </Button>
-    {room.count>=30 && <p className={s.fine}>This exchange has reached 30 participants.</p>}
+    {expired ? <p className={s.fine}>Gift day has passed. New invitations are disabled.</p>
+      : room.count>=30 && <p className={s.fine}>This exchange has reached 30 participants.</p>}
     {rotate && <Dialog id="invite-confirm" title="Replace the invitation?" cancel={()=>setRotate(false)}
       confirm="Replace link" submit={replace} busy={busy}>
       <p>The old link will stop working. You’ll need to send the new one to anyone who hasn’t joined yet.</p>

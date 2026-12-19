@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Clock, LogOut, Trash2 } from 'lucide-react';
+import { dayInZone } from '../../lib/policy';
 import { Button, Dialog, Sheet } from './Common';
 import type { RoomActions } from './types';
 import s from './mail.module.css';
@@ -27,6 +28,7 @@ export function Settings({room,send,busy,notify}:RoomActions) {
   const [confirm,setConfirm] = useState<Confirm|null>(null);
   const [typed,setTyped] = useState('');
   const [revision,setRevision] = useState(0);
+  const expired = room.status === 'open' && dayInZone(room.timezone) > room.deadline;
   function ask(action:Confirm) {setConfirm(action); setRevision(room.version); setTyped('');}
   async function run() {
     if (!confirm) return;
@@ -37,12 +39,16 @@ export function Settings({room,send,busy,notify}:RoomActions) {
         ? ' ' + result.repair.changed + ' changed, ' + result.repair.kept + ' kept. Ask everyone to check their match.' : ''));
       return;
     }
-    if (await send(confirm,{},revision)) notify('Exchange closed. Private wishes and matches were cleared.');
+    if (confirm === 'close') {
+      if (await send('close',{},revision)) notify('Exchange closed. Private wishes and matches were cleared.');
+      return;
+    }
+    await send(confirm,{},revision);
   }
   return <div className={s.stack}>
     <Sheet className={s.stack}>
       <h2>Your details</h2>
-      {room.status === 'open' ? <form className={s.stack} onSubmit={async event=>{
+      {room.status === 'open' && !expired ? <form className={s.stack} onSubmit={async event=>{
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         if (await send('profile',{displayName:String(form.get('displayName')).trim(),city:String(form.get('city')).trim()}))
@@ -54,7 +60,10 @@ export function Settings({room,send,busy,notify}:RoomActions) {
         </div>
         <p className={s.fine}>Your name and city are visible to this group. These details are fixed after the draw.</p>
         <Button type="submit" disabled={busy}><Check/>Save details</Button>
-      </form> : <p>{[room.me.displayName, room.me.city].filter(Boolean).join(' · ')}</p>}
+      </form> : <>
+        <p>{[room.me.displayName, room.me.city].filter(Boolean).join(' · ')}</p>
+        {expired && <p className={s.fine}>Gift day has passed. Name and city details are now read-only.</p>}
+      </>}
     </Sheet>
     <Sheet className={s.stack}>
       <h2>Exchange settings</h2>
