@@ -23,4 +23,4 @@ The postal artwork is implemented in the project with SVG and CSS. The [browser 
 
 The matching method is an implementation of the classical Hungarian assignment algorithm with an application-specific disruption cost, mutual and directed exclusions, and fixed purchase edges. See [solver details](../packages/solver/README.md). All sample people and wishes are fictional.
 
-The owner should decide on a repository licence before offering reuse rights. Publishing a public repository for judging is separate from granting an open-source licence.
+This repository's original code is licensed under the [MIT License](../LICENSE). Third-party dependencies and assets listed above retain their respective licences.
