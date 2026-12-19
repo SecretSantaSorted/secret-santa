@@ -30,7 +30,7 @@ test('login is a branded, public OAuth code client with one callback and logout 
     AllowedOAuthFlows: ['code'], GenerateSecret: false, EnableTokenRevocation: true,
     AllowedOAuthScopes: ['openid', 'email', 'profile'],
     CallbackURLs: [origin + '/exchange/'], LogoutURLs: [origin + '/exchange/'],
-    ExplicitAuthFlows: ['ALLOW_REFRESH_TOKEN_AUTH'], AccessTokenValidity: 30,
+    ExplicitAuthFlows: Match.absent(), AccessTokenValidity: 30,
   });
   template.hasResourceProperties('AWS::Cognito::UserPoolDomain', { ManagedLoginVersion: 2, Domain: prefix });
   template.hasResourceProperties('AWS::Cognito::ManagedLoginBranding', { UseCognitoProvidedValues: true });
