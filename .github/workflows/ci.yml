@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, tests, build & AWS synth
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Run unit tests (solver oracle, API, web, infra)
+        run: npm test
+
+      - name: Run multi-account HTTP integration tests
+        run: npm run test:integration
+
+      - name: Build cloud-safe static web export
+        run: npm run build
+
+      - name: Synthesize AWS CDK stack (offline)
+        run: npm run synth -w @santa/infra -- -c webOrigin=https://exchange.example.com -c domainPrefix=santa-demo-4075
+
+      - name: Verify web and AWS artifacts
+        run: node qa/verify-artifacts.mjs
+
+      - name: Smoke test packaged Lambda handler
+        run: node infra/bin/smoke.mjs
+
+  e2e:
+    name: Playwright E2E (demo & production export)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: verify
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build local demo export for QA
+        run: npm run build:demo
+
+      - name: Run Playwright browser suite (desktop & phone)
+        run: npm run test:e2e
+
+      - name: Rebuild cloud-safe production export
+        run: npm run build
+
+      - name: Verify production export in browser
+        env:
+          SANTA_QA_RELEASE: '1'
+        run: npm run test:e2e
