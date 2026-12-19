@@ -7,7 +7,7 @@ import { entryIntent, entryPath, invitation } from '../../lib/policy';
 import type { AuthConfig, Intent } from '../../lib/policy';
 import { clearSession, endLogin, finishLogin, friendly, getConfig, request, RequestFailure, session, startLogin, storeSession } from '../../lib/transport';
 import type { Session } from '../../lib/transport';
-import { Button, Notice, Spinner } from './Common';
+import { Button, Dialog, Notice, Spinner } from './Common';
 import type { NoticeData } from './Common';
 import { Collection, Entry, Gate } from './Lobby';
 import type { LocalMode } from './Lobby';
@@ -29,6 +29,8 @@ export function Mailroom() {
   const [busy,setBusy] = useState(false);
   const [listFailed,setListFailed] = useState(false);
   const [offline,setOffline] = useState(false);
+  const [dirtyLabel,setDirtyLabel] = useState<string|null>(null);
+  const [pendingNav,setPendingNav] = useState<'list'|'logout'|null>(null);
   const mounted = useRef(false);
   const inFlight = useRef(false);
   const epoch = useRef(0);
@@ -175,17 +177,35 @@ export function Mailroom() {
     if (!config) return;
     void run(()=>config.local ? localLogin(config,mode,email,password) : startLogin(config,intent,initial.current.invite));
   }
-  function logout() {
+  function performLogout() {
     if (!user || !config || inFlight.current) return;
+    setDirtyLabel(null);
     reset();
     void run(()=>endLogin(config,user.token));
   }
-  function choose(next:Intent) {
+  function logout() {
     if (!user || !config || inFlight.current) return;
+    if (dirtyLabel) { setPendingNav('logout'); return; }
+    performLogout();
+  }
+  function performChoose(next:Intent) {
+    if (!user || !config || inFlight.current) return;
+    setDirtyLabel(null);
     setMessage(null); setRoom(null); setGroups(EMPTY); setIntent(next); setInvite(''); setOffline(false);
     address(next === 'list' ? '' : '?start=' + next);
     window.scrollTo(0,0);
     if (next === 'list') void run(()=>getList(config,user));
+  }
+  function choose(next:Intent) {
+    if (!user || !config || inFlight.current) return;
+    if (room && next === 'list' && dirtyLabel) { setPendingNav('list'); return; }
+    performChoose(next);
+  }
+  function confirmDiscardNav() {
+    const action = pendingNav;
+    setPendingNav(null);
+    if (action === 'logout') performLogout();
+    else if (action === 'list') performChoose('list');
   }
   function joinOrCreate(data:CreateExchange|JoinExchange) {
     if (!user || !config) return;
@@ -252,7 +272,7 @@ export function Mailroom() {
       {!ready ? <div className={s.loading}><Spinner/></div> :
       !user || !config ? <Gate busy={busy} configured={!!config} local={!!config?.local} intent={intent} start={login}/> :
       room ? <Circle key={room.id} room={room} invite={invite} busy={busy} notify={notify} send={send} refresh={refresh}
-          offline={offline} local={config.local} clearInvite={()=>setInvite('')}/> :
+          offline={offline} local={config.local} clearInvite={()=>setInvite('')} onDirtyChange={setDirtyLabel}/> :
       intent !== 'list' ? <Entry key={intent} intent={intent} invite={invite} busy={busy} notify={notify} submit={joinOrCreate} back={()=>choose('list')}/> :
       listFailed ? <div className={s.empty}><p>We couldn’t open your exchanges.</p>
         <Button disabled={busy} onClick={()=>choose('list')}><RotateCw/>Reload exchanges</Button></div> :
@@ -264,5 +284,9 @@ export function Mailroom() {
       <span className={s.inline}><ShieldCheck size={17}/>No group view of matches</span>
       <a href="/#privacy">Privacy &amp; help</a>
     </footer>
+    {pendingNav && dirtyLabel && <Dialog id="unsaved-nav" title="Leave without saving?" busy={busy} danger
+      cancel={()=>setPendingNav(null)} confirm="Discard changes" submit={confirmDiscardNav}>
+      <p>You have unsaved changes in {dirtyLabel}. If you leave now, they’ll be lost.</p>
+    </Dialog>}
   </div>;
 }

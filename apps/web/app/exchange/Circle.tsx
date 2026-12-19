@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Check, ClipboardList, Gift, History, LockKeyhole, Mail, RotateCw, Settings2, Shuffle, UsersRound } from 'lucide-react';
 import type { Exchange } from '@santa/contracts';
 import { cash, dayInZone, giftDay } from '../../lib/policy';
@@ -89,12 +89,47 @@ function Progress({room,busy,send,notify,go}:SignedRoom & {go:(tab:Tab)=>void}) 
     </Dialog>}
   </aside>;
 }
-export function Circle(props:SignedRoom) {
-  const {room,busy,refresh,offline} = props;
+export function Circle(props:SignedRoom & {onDirtyChange?:(label:string|null)=>void}) {
+  const {room,busy,refresh,offline,onDirtyChange} = props;
   const [selection,select] = useState<{tab:Tab;status:string}>({tab:first(room),status:room.status});
-  const go = (tab:Tab)=>select({tab,status:room.status});
+  const [dirtyMap,setDirtyMap] = useState<{wishlist:boolean;personal:boolean;pairs:boolean}>({wishlist:false,personal:false,pairs:false});
+  const [pendingTab,setPendingTab] = useState<Tab|null>(null);
   const current = selection.status === room.status ? selection.tab : first(room);
   const closed = room.status === 'closed';
+  const markDirty = useCallback((key:'wishlist'|'personal'|'pairs', value:boolean)=>{
+    setDirtyMap(prev=>prev[key] === value ? prev : {...prev,[key]:value});
+  },[]);
+  const onWishlistDirty = useCallback((d:boolean)=>markDirty('wishlist',d),[markDirty]);
+  const onPersonalDirty = useCallback((d:boolean)=>markDirty('personal',d),[markDirty]);
+  const onPairsDirty = useCallback((d:boolean)=>markDirty('pairs',d),[markDirty]);
+  const dirtyLabel = room.status !== 'open' ? null
+    : current === 'wishlist' && dirtyMap.wishlist ? 'your wishlist'
+    : current === 'rules' && dirtyMap.personal && dirtyMap.pairs ? 'your rules'
+    : current === 'rules' && dirtyMap.personal ? 'your private exclusions'
+    : current === 'rules' && dirtyMap.pairs ? 'your pending pair rule'
+    : null;
+  useEffect(()=>{
+    onDirtyChange?.(dirtyLabel);
+  },[dirtyLabel,onDirtyChange]);
+  useEffect(()=>()=>{onDirtyChange?.(null);},[onDirtyChange]);
+  useEffect(()=>{
+    if (!dirtyLabel) return;
+    const warn = (event:BeforeUnloadEvent)=>{event.preventDefault();};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[dirtyLabel]);
+  const switchTab = (tab:Tab)=>select({tab,status:room.status});
+  const go = (tab:Tab)=>{
+    if (tab === current) return;
+    if (dirtyLabel) { setPendingTab(tab); return; }
+    switchTab(tab);
+  };
+  const discardAndGo = ()=>{
+    const target = pendingTab;
+    setPendingTab(null);
+    setDirtyMap({wishlist:false,personal:false,pairs:false});
+    if (target) switchTab(target);
+  };
   const visible = tabs.filter(([key])=>{
     if (key==='match') return room.participating && room.status==='drawn';
     if (key==='wishlist') return room.participating && !closed;
@@ -126,13 +161,17 @@ export function Circle(props:SignedRoom) {
       <div key={current} className={s.panel}>
         {current==='match' && (offline ? <Sheet>Reconnect to open your private envelope.</Sheet> :
           <Match key={room.me.assignmentVersion} {...props}/>)}
-        {current==='wishlist' && <Wishlist key={room.status} {...props}/>}
+        {current==='wishlist' && <Wishlist key={room.status} {...props} onDirty={onWishlistDirty}/>}
         {current==='people' && <People {...props}/>}
-        {current==='rules' && <Rules {...props}/>}
+        {current==='rules' && <Rules {...props} onPersonalDirty={onPersonalDirty} onPairsDirty={onPairsDirty}/>}
         {current==='activity' && <Activity room={room}/>}
         {current==='settings' && <Settings {...props}/>}
       </div>
       <Progress {...props} go={go}/>
     </div>
+    {pendingTab && dirtyLabel && <Dialog id="unsaved-tab" title="Leave without saving?" busy={busy} danger
+      cancel={()=>setPendingTab(null)} confirm="Discard changes" submit={discardAndGo}>
+      <p>You have unsaved changes in {dirtyLabel}. If you switch tabs now, they’ll be lost.</p>
+    </Dialog>}
   </article>;
 }
