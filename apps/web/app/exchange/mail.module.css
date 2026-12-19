@@ -75,6 +75,8 @@
 .textLink {font-size:.92rem; font-weight:650; background:none; padding:0; text-decoration:underline; text-underline-offset:4px; text-align:left; border:0; align-self:flex-start;}
 .tag {font-size:.76rem; line-height:1.2; padding:.4rem .74rem; border-radius:999px; background:var(--sage); font-weight:670; align-self:center;}
 .tag svg {width:.9rem;height:.9rem;}
+.unsavedTag {display:inline-flex; align-items:center; gap:.4rem; font-size:.76rem; line-height:1.2; padding:.4rem .74rem; border-radius:999px; background:#f6ebc7; color:#644a15; font-weight:670; align-self:center;}
+.unsavedTag svg {width:.9rem;height:.9rem;}
 .sheet,.postcard,.split {padding:clamp(1.35rem,3vw,2.3rem); border:1px solid var(--line); border-radius:21px; box-shadow:var(--shadow); background:var(--white); min-width:0;}
 .sheet .button,.sheet .textLink {align-self:flex-start;}
 .sheet .headingRow .button,.sheet .actions .button,.app .dialogActions .button {align-self:center;}
