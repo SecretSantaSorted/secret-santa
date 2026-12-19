@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cash, codeChallenge, dayInZone, entryIntent, giftDay, invitation, safeWishLink, settingsFor, validCallback } from '../lib/policy.ts';
+import { cash, codeChallenge, dayInZone, entryIntent, giftDay, hasUnsavedBlocked, hasUnsavedWishlist, invitation, safeWishLink, settingsFor, validCallback } from '../lib/policy.ts';
 import type { PKCE } from '../lib/policy.ts';
 
 const website = new URL('https://swap.example.test/exchange/?demo=1');
@@ -70,4 +70,20 @@ test('money and gift days retain the organiser’s calendar day across time zone
   assert.equal(dayInZone('America/Los_Angeles',1,time),'2027-01-01');
   assert.equal(giftDay('2026-12-25'),'25 Dec 2026');
   assert.match(cash(1500,'INR'),/1,500/);
+});
+
+test('wishlist dirty detection ignores empty rows and outer whitespace', () => {
+  const saved = [{ title: 'Linen notebook', url: 'https://example.test/book', note: 'Green cover' }];
+  assert.equal(hasUnsavedWishlist([...saved, { title: '   ', url: '', note: '' }], saved, 'No candles', ' No candles '), false);
+  assert.equal(hasUnsavedWishlist([{ title: ' Linen notebook ', url: 'https://example.test/book', note: 'Green cover' }], saved, '', ''), false);
+  assert.equal(hasUnsavedWishlist([{ title: 'Tea mug' }], saved, '', ''), true);
+  assert.equal(hasUnsavedWishlist([...saved, { title: '', note: 'Size M' }], saved, '', ''), true);
+  assert.equal(hasUnsavedWishlist(saved, saved, 'No leather', 'No candles'), true);
+});
+
+test('blocked exclusions dirty detection ignores order, duplicates and departed IDs', () => {
+  const valid = ['a', 'b', 'c'];
+  assert.equal(hasUnsavedBlocked(['b', 'a', 'a', 'gone'], ['a', 'b'], valid), false);
+  assert.equal(hasUnsavedBlocked(['a', 'c'], ['a', 'b'], valid), true);
+  assert.equal(hasUnsavedBlocked([], ['gone'], valid), false);
 });

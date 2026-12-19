@@ -92,6 +92,30 @@ export function nextChristmas(zone: string) {
   const christmas = year + '-12-25';
   return christmas < today ? (year + 1) + '-12-25' : christmas;
 }
+/** Pure dirty-state checks so unsaved-changes guards match save normalization. */
+export interface WishFields { title: string; url?: string; note?: string }
+export function normalizeWishes(items: WishFields[]) {
+  return items
+    .map(item => ({
+      title: item.title.trim(),
+      url: (item.url ?? '').trim(),
+      note: (item.note ?? '').trim(),
+    }))
+    .filter(item => item.title || item.url || item.note);
+}
+export function hasUnsavedWishlist(draft: WishFields[], saved: WishFields[], avoidDraft: string, avoidSaved: string) {
+  if (avoidDraft.trim() !== avoidSaved.trim()) return true;
+  const a = normalizeWishes(draft), b = normalizeWishes(saved);
+  if (a.length !== b.length) return true;
+  return a.some((item, i) => item.title !== b[i].title || item.url !== b[i].url || item.note !== b[i].note);
+}
+export function hasUnsavedBlocked(draft: string[], saved: string[], validIds: string[]) {
+  const allowed = new Set(validIds);
+  const normalize = (ids: string[]) => Array.from(new Set(ids.filter(id => allowed.has(id)))).sort();
+  const a = normalize(draft), b = normalize(saved);
+  return a.length !== b.length || a.some((id, i) => id !== b[i]);
+}
+
 export function cash(value: number, currency: string) {
   return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-GB', {
     style: 'currency', currency, minimumFractionDigits: 0,
