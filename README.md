@@ -2,7 +2,9 @@
 
 **Someone drops out after names have been drawn. Does everyone have to start over?** No. The app finds the smallest safe set of changes, or explains that it can't make the change without breaking a rule. The organiser never gets a list of matches.
 
-A Christmas exchange for **3–30 players**, with an optional non-playing organiser. Built in TypeScript with a static Next.js frontend, a server-only matching engine and an AWS deployment path. The local version works without cloud credentials. The AWS stack and static hosting still need to be deployed and tested in your account.
+A Christmas exchange for **3–30 players**, with an optional non-playing organiser. Built in TypeScript with a static Next.js frontend, a server-only matching engine and an AWS serverless backend deployed with Amplify Hosting, Cognito, API Gateway, Lambda and DynamoDB. The local version also works without cloud credentials.
+
+**Live site:** [https://main.dl6h78u2w45ft.amplifyapp.com](https://main.dl6h78u2w45ft.amplifyapp.com) · **Repository:** [github.com/SecretSantaSorted/secret-santa](https://github.com/SecretSantaSorted/secret-santa)
 
 [Try the story](docs/demo.md) · [Deploy on AWS](docs/aws.md) · [Privacy & architecture](docs/architecture.md) · [Submission kit](docs/submission.md)
 

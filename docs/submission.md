@@ -13,7 +13,7 @@
 - [ ] Publish a **public repository** only after reviewing files and history. Exclude secrets, cloud assemblies, release zips, real exchange data, private screenshots, testing traces and credentials. Verify a clean checkout with `npm ci` and open the public link while signed out.
 - [ ] Show working AWS use **in the video**. The brief permits local AWS open-source tooling or cloud services. A plain in-memory demo, architecture slide or unused cloud template alone is not compelling proof. Prefer a real hosted exchange with safe operational metrics. If using the local route, demonstrate the AWS CDK producing the working bundle, its smoke run and the AWS SDK integration against DynamoDB Local if run. State what is simulated.
 - [ ] Upload the recording to **YouTube**, public or unlisted, **strictly under three minutes**. Test the complete link in a signed-out browser. Judges see the submitted evidence, not a later live pitch.
-- [ ] Finalise the short writeup below, including actual AWS usage, AI tools, third-party credits, public repo and video. Submit **once** via the official event form before closing. Save the receipt privately.
+- [ ] Finalise the short writeup below (add the YouTube link, team names and AI review notes), confirm AWS usage and third-party credits, and submit **once** via the official event form before closing. Save the receipt privately.
 
 ## Scorecard for rehearsal
 
@@ -22,7 +22,7 @@ The organisers publish criteria, not numerical weights. Treat this as a rehearsa
 | Criterion | Evidence a judge can see |
 | --- | --- |
 | Idea and impact | One real dilemma: a late departure after someone has already bought a present. Show how many purchases or matches can remain untouched in the example. |
-| AWS use | An action reaching AWS, then its matching service evidence. If local, show actual working AWS tools and say so. |
+| AWS use | An action reaching AWS, then its matching service evidence. Show the live Amplify app, Cognito login flow and API/Lambda/DynamoDB metrics. |
 | Design and usability | A newcomer joins from a private link, adds a wish and opens an envelope without needing to understand the solver. |
 | Execution | Show a blocked repair, a valid minimum-change repair, a fresh envelope and loss of access for the departed account. |
 | Recorded demo | Open with the problem, label scripted examples, keep output readable and finish early enough to leave margin. |
@@ -37,13 +37,10 @@ Our app lets friends and teams in different cities set a budget, add private wis
 
 In a six-player fictional example, a blocked shortcut means changing one match would break a rule. The app finds a two-change repair and preserves the other three surviving matches. Protecting the departing recipient's gift instead makes the app refuse the change.
 
-**AWS evidence:** Choose one accurate paragraph below and remove the other before submission.
-
-- **After a verified deployment:** We hosted the static Next.js frontend on Amplify Hosting. Cognito handles sign-in, API Gateway checks access tokens, and a Node.js Lambda computes the draw. DynamoDB transactions update membership and assignments together so a stale preview cannot overwrite a newer purchase.
-- **If using the local AWS path:** We used AWS CDK to synthesize our stack and bundle the TypeScript API into a Lambda artifact, then ran that handler with simulated API Gateway claims. [Only if run: We also exercised its AWS SDK transactions against DynamoDB Local.] The browser demo uses local test accounts. We did not deploy the cloud services.
+**AWS evidence:** We hosted the static Next.js frontend on AWS Amplify Hosting (`https://main.dl6h78u2w45ft.amplifyapp.com`) with strict SHA-256 CSP headers. Amazon Cognito (Essentials, Managed Login v2 with S256 PKCE) handles sign-in, Amazon API Gateway HTTP API validates scoped access tokens, and an ARM64 Node.js 24 AWS Lambda computes draws and minimum-change repairs using `@santa/solver`. Amazon DynamoDB conditional transactions update exchange state and membership pointers together so a stale preview cannot overwrite a newer purchase. Infrastructure is provisioned with AWS CDK v2 with least-privilege IAM (no table scans, transactional writes only) and CloudWatch Logs data protection policies.
 
 **AI disclosure:** OpenAI ChatGPT (GPT‑6.3 Astra Max subagents) was used extensively for solution design, implementation, UI, tests, infrastructure and documentation. [Describe the specific reviews, edits and verification the team performed. Add any other tools used.] Matching is algorithmic and does not send participant data to an AI service.
 
-**Credits:** [Dependencies, licences and acknowledgements](credits.md). Replace this relative link with the public repository's credits URL on the submission form.
+**Credits:** [Dependencies, licences and acknowledgements](https://github.com/SecretSantaSorted/secret-santa/blob/main/docs/credits.md).
 
-**Repository:** [add verified public link] · **Video:** [add verified YouTube link] · **Team:** [add approved names] · **Live site:** [optional; include only if verified]
+**Repository:** https://github.com/SecretSantaSorted/secret-santa · **Live site:** https://main.dl6h78u2w45ft.amplifyapp.com · **Video:** [add verified YouTube link] · **Team:** Dhurandars

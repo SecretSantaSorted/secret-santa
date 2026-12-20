@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Threat model](architecture.md) · [Submission evidence](submission.md)
 
-**Nothing in this guide has been deployed for you.** The stack is designed for a standard commercial AWS region, for example Mumbai (`ap-south-1`). Use your own authorised sandbox or development account. Only section 1 and the build/verification tools are offline. Actual deployment, logs, data protection, backups, hosting, traffic and user accounts may incur charges. Check service availability, permissions, quotas and credit balances, set a cost budget first and use synthetic data for staging.
+Our hosted deployment is live at [https://main.dl6h78u2w45ft.amplifyapp.com](https://main.dl6h78u2w45ft.amplifyapp.com). **If you are self-hosting, nothing in this guide is pre-provisioned in your account.** The stack is designed for a standard commercial AWS region, for example Mumbai (`ap-south-1`). Use your own authorised sandbox or development account. Only section 1 and the build/verification tools are offline. Actual deployment, logs, data protection, backups, hosting, traffic and user accounts may incur charges. Check service availability, permissions, quotas and credit balances, set a cost budget first and use synthetic data for staging.
 
 ## 1. Validate without an AWS account
 
