@@ -4,7 +4,7 @@
 
 A Christmas exchange for **3–30 players**, with an optional non-playing organiser. Built in TypeScript with a static Next.js frontend, a server-only matching engine and an AWS serverless backend deployed with Amplify Hosting, Cognito, API Gateway, Lambda and DynamoDB. The local version also works without cloud credentials.
 
-**Live site:** [https://main.dl6h78u2w45ft.amplifyapp.com](https://main.dl6h78u2w45ft.amplifyapp.com) · **Repository:** [github.com/SecretSantaSorted/secret-santa](https://github.com/SecretSantaSorted/secret-santa)
+**Live site:** [https://main.dl6h78u2w45ft.amplifyapp.com](https://main.dl6h78u2w45ft.amplifyapp.com) · **Demo video:** [YouTube (2:50)](https://youtu.be/aG26CgR7NYw) · **Repository:** [github.com/SecretSantaSorted/secret-santa](https://github.com/SecretSantaSorted/secret-santa)
 
 [Try the story](docs/demo.md) · [Deploy on AWS](docs/aws.md) · [Privacy & architecture](docs/architecture.md) · [Submission kit](docs/submission.md)
 

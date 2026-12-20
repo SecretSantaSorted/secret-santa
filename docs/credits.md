@@ -2,7 +2,7 @@
 
 **Challenge:** [Secret Santa, Sorted, Winter Hacks by WeMakeDevs in collaboration with AWS Builder Center](https://www.wemakedevs.org/aws/winter). The challenge provided the problem and suggested AWS services. It is not an endorsement of this implementation.
 
-**AI assistance:** OpenAI ChatGPT, using GPT‑6.3 Astra Max subagents, contributed substantially to the matching engine, APIs, user interface, tests, AWS deployment tooling and documentation. AI is a development tool here, not part of the runtime draw. No model call is needed to match people. Before submission, the team should review and explain the implementation, disclose any other tools or assets, and state what it verified. Do not claim a deployment or independent human audit that did not happen.
+**AI assistance:** OpenAI ChatGPT, using GPT‑6.3 Astra Max subagents, contributed substantially to the matching engine, APIs, user interface, tests, AWS deployment tooling and documentation. Google Antigravity was also used for codebase analysis, release verification, live Amplify/CDK sync checks, documentation updates, and demo/submission preparation. AI is a development tool here, not part of the runtime draw. No model call is needed to match people. Team Dhurandars reviewed, hardened, deployed, and verified the live Amplify app, synced Cognito/CDK configuration, public repository, and 2:50 demo video.
 
 ## Software and assets
 
